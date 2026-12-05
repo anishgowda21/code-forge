@@ -9,9 +9,10 @@ import (
 
 const schema = `
 CREATE TABLE IF NOT EXISTS users(
-	id		   	TEXT Primary Key,
-	username   	TEXT NOT NULL UNIQUE,
-	created_at 	TEXT NOT NULL
+	id		   	  TEXT Primary Key,
+	username   	  TEXT NOT NULL UNIQUE,
+	password_hash TEXT NOT NULL,
+	created_at 	  TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS repos(

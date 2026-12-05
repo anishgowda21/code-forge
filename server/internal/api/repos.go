@@ -404,21 +404,20 @@ func (s *server) gitHTTPHandler(w http.ResponseWriter, r *http.Request) {
 	rest := r.PathValue("rest")
 	svc := r.URL.Query().Get("service")
 
-	isPush := rest == "git-receive-pack" || (rest == "info/refs" && svc == "git-receive-pack")
-
-	if isPush {
-		writeError(w, http.StatusForbidden, "push not allowed")
-		return
-	}
-
 	allowed := false
+	isPush := false
 
 	switch {
 	case r.Method == http.MethodGet && rest == "info/refs":
-		allowed = svc == "git-upload-pack"
+		allowed = svc == "git-upload-pack" || svc == "git-receive-pack"
+		isPush = svc == "git-receive-pack"
 
 	case r.Method == http.MethodPost && rest == "git-upload-pack":
 		allowed = true
+
+	case r.Method == http.MethodPost && rest == "git-receive-pack":
+		allowed = true
+		isPush = true
 	}
 
 	if !allowed {
@@ -436,6 +435,22 @@ func (s *server) gitHTTPHandler(w http.ResponseWriter, r *http.Request) {
 	if err := validateRepoName(repoName); err != nil {
 		writeError(w, http.StatusNotFound, "not found")
 		return
+	}
+
+	var authUser string
+	if isPush {
+		var ok bool
+		authUser, ok = s.authenticate(r)
+		if !ok {
+			w.Header().Set("WWW-Authenticate", `Basic realm="code-forge"`)
+			writeError(w, http.StatusUnauthorized, "authentication required")
+			return
+		}
+
+		if authUser != username {
+			writeError(w, http.StatusForbidden, "you can only push to your own repositories")
+			return
+		}
 	}
 
 	_, err := database.GetUserRepo(r.Context(), s.db, repoName, username)
@@ -459,14 +474,21 @@ func (s *server) gitHTTPHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	r.Body = http.MaxBytesReader(w, r.Body, 4<<20)
+	maxBody := int64(4 << 20)
+	env := []string{
+		"GIT_PROJECT_ROOT=" + s.repoPath,
+		"GIT_HTTP_EXPORT_ALL=1",
+	}
+	if isPush {
+		maxBody = 100 << 20
+		env = append(env, "REMOTE_USER="+authUser)
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
 	h := &cgi.Handler{
 		Path: s.gitPath,
 		Args: []string{"http-backend"},
-		Env: []string{
-			"GIT_PROJECT_ROOT=" + s.repoPath,
-			"GIT_HTTP_EXPORT_ALL=1",
-		},
+		Env:  env,
 	}
 
 	h.ServeHTTP(w, r)

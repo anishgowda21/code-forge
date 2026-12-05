@@ -20,12 +20,12 @@ type User struct {
 	CreatedAt string `json:"created_at"`
 }
 
-func CreateUser(ctx context.Context, db *sql.DB, username string) (User, error) {
+func CreateUser(ctx context.Context, db *sql.DB, username, passwordHash string) (User, error) {
 	id := uuid.NewV7().String()
 	now := time.Now().UTC().Format(time.RFC3339)
 	_, err := db.ExecContext(ctx,
-		`INSERT INTO users (id,username,created_at) VALUES(?,?,?)`,
-		id, username, now)
+		`INSERT INTO users (id,username,password_hash,created_at) VALUES(?,?,?,?)`,
+		id, username, passwordHash, now)
 
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
@@ -49,4 +49,17 @@ func FindByUsername(ctx context.Context, db *sql.DB, username string) (User, err
 	}
 
 	return u, err
+}
+
+func GetPasswordHash(ctx context.Context, db *sql.DB, username string) (string, error) {
+	var hash string
+
+	err := db.QueryRowContext(ctx,
+		`SELECT password_hash FROM users WHERE username = ?`, username).Scan(&hash)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+
+	return hash, err
 }

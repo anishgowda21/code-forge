@@ -11,6 +11,7 @@ import (
 
 type signUpRequest struct {
 	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 func (s *server) signUpHandler(w http.ResponseWriter, r *http.Request) {
@@ -27,7 +28,20 @@ func (s *server) signUpHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newUser, err := database.CreateUser(r.Context(), s.db, req.Username)
+	if err := validatePassword(req.Password); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	hash, err := hashPassword(req.Password)
+
+	if err != nil {
+		log.Printf("signup: hash: %v", err)
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+
+	newUser, err := database.CreateUser(r.Context(), s.db, req.Username, hash)
 
 	switch {
 	case errors.Is(err, database.ErrExists):

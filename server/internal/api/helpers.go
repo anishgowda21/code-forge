@@ -118,3 +118,13 @@ func validateRef(name string) error {
 
 	return nil
 }
+
+func validatePassword(password string) error {
+	if len(password) < 4 || len(password) > 72 {
+		return errors.New("password must be between 4-72 characters")
+	}
+
+	return nil
+}
+
+
