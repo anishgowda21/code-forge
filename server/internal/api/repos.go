@@ -28,8 +28,22 @@ type RepoInfo struct {
 }
 
 func (s *server) createNewRepoHandler(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
+
+	user, ok := s.currentUser(r)
+
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
 	username := r.PathValue("username")
+
+	if user.Username != username {
+		writeError(w, http.StatusForbidden, "forbidden")
+		return
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
+
 	var req RepoRequest
 
 	if err := json.UnmarshalRead(r.Body, &req, json.RejectUnknownMembers(true)); err != nil {
@@ -39,18 +53,6 @@ func (s *server) createNewRepoHandler(w http.ResponseWriter, r *http.Request) {
 
 	if err := validateRepoName(req.Name); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
-		return
-	}
-
-	user, err := database.FindByUsername(r.Context(), s.db, username)
-
-	switch {
-	case errors.Is(err, database.ErrNotFound):
-		writeError(w, http.StatusNotFound, err.Error())
-		return
-	case err != nil:
-		log.Printf("user get: %v", err)
-		writeError(w, http.StatusInternalServerError, "internal error")
 		return
 	}
 

@@ -51,15 +51,16 @@ func FindByUsername(ctx context.Context, db *sql.DB, username string) (User, err
 	return u, err
 }
 
-func GetPasswordHash(ctx context.Context, db *sql.DB, username string) (string, error) {
+func GetUserWithHash(ctx context.Context, db *sql.DB, username string) (User, string, error) {
 	var hash string
-
+	var user User
 	err := db.QueryRowContext(ctx,
-		`SELECT password_hash FROM users WHERE username = ?`, username).Scan(&hash)
+		`SELECT id,username,created_at,password_hash FROM users 
+		WHERE username = ?`, username).Scan(&user.ID, &user.Username, &user.CreatedAt, &hash)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", ErrNotFound
+		return User{}, "", ErrNotFound
 	}
 
-	return hash, err
+	return user, hash, err
 }

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"log"
 	"net/http"
@@ -31,25 +32,44 @@ func verifyPassword(password, hash string) bool {
 	return false
 }
 
-func (s *server) authenticate(r *http.Request) (string, bool) {
-	username, password, ok := r.BasicAuth()
-
-	if !ok {
-		return "", false
-	}
-
-	stored, err := database.GetPasswordHash(r.Context(), s.db, username)
-
+func (s *server) checkCredentials(ctx context.Context, username, password string) (database.User, bool) {
+	user, stored, err := database.GetUserWithHash(ctx, s.db, username)
 	if err != nil {
 		if !errors.Is(err, database.ErrNotFound) {
 			log.Printf("auth: get hash: %v", err)
 		}
-		return "", false
+		return database.User{}, false
 	}
 
 	if !verifyPassword(password, stored) {
+		return database.User{}, false
+	}
+	return user, true
+}
+
+func (s *server) authenticate(r *http.Request) (string, bool) {
+	username, password, ok := r.BasicAuth()
+	if !ok {
 		return "", false
 	}
+	user, ok := s.checkCredentials(r.Context(), username, password)
+	return user.Username, ok
+}
 
-	return username, true
+func (s *server) currentUser(r *http.Request) (database.User, bool) {
+	cookie, err := r.Cookie(sessionCookieName)
+	if err != nil {
+		return database.User{}, false
+	}
+
+	user, err := database.GetSessionUser(r.Context(), s.db, hashToken(cookie.Value))
+
+	if err != nil {
+		if !errors.Is(err, database.ErrNotFound) {
+			log.Printf("current user: %v", err)
+		}
+		return database.User{}, false
+	}
+
+	return user, true
 }

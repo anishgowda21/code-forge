@@ -1,15 +1,22 @@
 package api
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
+	"net/http"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var usernameRe = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 var repoNameRe = regexp.MustCompile(`^[a-zA-Z0-9._-]+$`)
+
+const sessionTTL = 7 * 24 * time.Hour
 
 func validateRepoName(repoName string) error {
 	if len(repoName) == 0 || len(repoName) > 100 {
@@ -127,4 +134,32 @@ func validatePassword(password string) error {
 	return nil
 }
 
+func newToken() (string, error) {
+	b := make([]byte, 32)
 
+	_, err := rand.Read(b)
+
+	if err != nil {
+		return "", err
+	}
+
+	return hex.EncodeToString(b), nil
+}
+
+func hashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	hash := hex.EncodeToString(sum[:])
+	return hash
+}
+
+func sessionCookie(value string, expires time.Time) *http.Cookie {
+	return &http.Cookie{
+		Name:     sessionCookieName,
+		Value:    value,
+		Path:     "/",
+		Expires:  expires,
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+	}
+}

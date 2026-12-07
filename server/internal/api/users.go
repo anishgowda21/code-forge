@@ -30,3 +30,14 @@ func (s *server) getUserHandler(w http.ResponseWriter, r *http.Request) {
 
 	writeJson(w, http.StatusOK, user)
 }
+
+func (s *server) meHandler(w http.ResponseWriter, r *http.Request) {
+	user, ok := s.currentUser(r)
+
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	writeJson(w, http.StatusOK, user)
+}
