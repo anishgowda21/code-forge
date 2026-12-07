@@ -15,6 +15,12 @@ CREATE TABLE IF NOT EXISTS users(
 	created_at 	  TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS sessions(
+	token_hash TEXT Primary Key,
+	user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	expires_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS repos(
 	id 		 	TEXT Primary Key,
 	owner_id 	TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
