@@ -24,7 +24,7 @@ export function renderNotFound(): HTMLElement {
   const homeLink = createElement("a", {
     className: "text-blue-600 hover:underline",
     text: "Go back home",
-    href: "#/",
+    props: { href: "#/" },
   });
 
   container.append(code, title, description, homeLink);

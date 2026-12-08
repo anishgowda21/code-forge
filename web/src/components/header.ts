@@ -12,7 +12,7 @@ export function renderHeader(
   const title = createElement("a", {
     className: "text-xl font-bold",
     text: "Code Forge",
-    href: "#/",
+    props: { href: "#/" },
   });
 
   const barLeftDiv = createElement("div", {
@@ -36,13 +36,13 @@ export function renderHeader(
     const loginLink = createElement("a", {
       className: "text-blue-600 hover:underline",
       text: "Login",
-      href: "#/login",
+      props: { href: "#/login" },
     });
 
     const signupLink = createElement("a", {
       className: "text-blue-600 hover:underline",
       text: "Sign Up",
-      href: "#/signup",
+      props: { href: "#/signup" },
     });
 
     barLeftDiv.append(loginLink, signupLink);
