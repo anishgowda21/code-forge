@@ -1,0 +1,54 @@
+import type { User } from "../types";
+import { createElement } from "../utils/dom";
+
+export function renderHeader(
+  user: User | null,
+  onLogout: () => void,
+): HTMLElement {
+  const header = createElement("header", {
+    className: "flex items-center justify-between px-6 py-3 border-b",
+  });
+
+  const title = createElement("a", {
+    className: "text-xl font-bold",
+    text: "Code Forge",
+  });
+  title.href = "#/";
+
+  const barLeftDiv = createElement("div", {
+    className: "flex items-center gap-4",
+  });
+
+  if (user) {
+    const username = createElement("span", {
+      text: `Welcome, ${user.username}`,
+    });
+
+    const logoutButton = createElement("button", {
+      className: "rounded border px-3 py-1 hover:bg-gray-100",
+      text: "Logout",
+    });
+
+    logoutButton.addEventListener("click", onLogout);
+
+    barLeftDiv.append(username, logoutButton);
+  } else {
+    const loginLink = createElement("a", {
+      className: "text-blue-600 hover:underline",
+      text: "Login",
+    });
+    loginLink.href = "#/login";
+
+    const signupLink = createElement("a", {
+      className: "text-blue-600 hover:underline",
+      text: "Sign Up",
+    });
+    signupLink.href = "#/signup";
+
+    barLeftDiv.append(loginLink, signupLink);
+  }
+
+  header.append(title, barLeftDiv);
+
+  return header;
+}

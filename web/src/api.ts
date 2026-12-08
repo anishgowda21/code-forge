@@ -47,6 +47,10 @@ export async function signup(
   });
 }
 
+export async function me(): Promise<User> {
+  return request<User>("/api/me");
+}
+
 export async function login(username: string, password: string): Promise<User> {
   return request<User>("/api/login", {
     method: "POST",
@@ -58,8 +62,4 @@ export async function logout(): Promise<void> {
   return request<void>("/api/logout", {
     method: "POST",
   });
-}
-
-export async function me(): Promise<User> {
-  return request<User>("/api/me");
 }
