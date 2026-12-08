@@ -12,8 +12,8 @@ export function renderHeader(
   const title = createElement("a", {
     className: "text-xl font-bold",
     text: "Code Forge",
+    href: "#/",
   });
-  title.href = "#/";
 
   const barLeftDiv = createElement("div", {
     className: "flex items-center gap-4",
@@ -36,14 +36,14 @@ export function renderHeader(
     const loginLink = createElement("a", {
       className: "text-blue-600 hover:underline",
       text: "Login",
+      href: "#/login",
     });
-    loginLink.href = "#/login";
 
     const signupLink = createElement("a", {
       className: "text-blue-600 hover:underline",
       text: "Sign Up",
+      href: "#/signup",
     });
-    signupLink.href = "#/signup";
 
     barLeftDiv.append(loginLink, signupLink);
   }

@@ -1,6 +1,7 @@
-import { logout } from "./api";
-import { renderHeader } from "./components/header";
-import { getUser, setUser } from "./state";
+import { logout } from "../api";
+import { renderHeader } from "../components/header";
+import { resolveRoute } from "../router";
+import { getUser, setUser } from "../state";
 
 const root = document.querySelector<HTMLDivElement>("#app");
 
@@ -9,13 +10,12 @@ export function renderApp(): void {
     throw new Error("App root not found");
   }
 
-  const user = getUser();
-  root.replaceChildren();
-
-  const header = renderHeader(user, handleLogout);
+  const header = renderHeader(getUser(), handleLogout);
 
   const main = document.createElement("main");
+  main.appendChild(resolveRoute());
 
+  root.replaceChildren();
   root.append(header, main);
 }
 
