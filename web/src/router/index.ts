@@ -32,7 +32,7 @@ const routes: Route[] = [
   },
   {
     path: "/:username/:repo",
-    render: (params) => renderUserRepo(params),
+    render: (params, query) => renderUserRepo(params, query),
   },
   {
     path: "/:username/:repo/blob",
