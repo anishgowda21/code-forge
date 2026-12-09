@@ -8,7 +8,10 @@ import { renderUserRepo } from "../pages/userRepo";
 
 type Route = {
   path: string;
-  render: (params: Record<string, string>) => HTMLElement;
+  render: (
+    params: Record<string, string>,
+    query: URLSearchParams,
+  ) => HTMLElement;
   guestOnly?: boolean;
 };
 
@@ -30,6 +33,10 @@ const routes: Route[] = [
   {
     path: "/:username/:repo",
     render: (params) => renderUserRepo(params),
+  },
+  {
+    path: "/:username/:repo/blob",
+    render: (params, query) => renderBlob(params, query),
   },
 ];
 
@@ -65,7 +72,7 @@ function matchRoute(
 }
 
 export function resolveRoute(): HTMLElement | null {
-  const path = location.hash.slice(1) || "/";
+  const { path, query } = parseLocation();
 
   for (const route of routes) {
     const params = matchRoute(path, route.path);
@@ -80,8 +87,16 @@ export function resolveRoute(): HTMLElement | null {
 
     if (!route.guestOnly) rememberPage(location.hash);
 
-    return route.render(params);
+    return route.render(params, query);
   }
 
   return renderNotFound();
+}
+
+function parseLocation(): { path: string; query: URLSearchParams } {
+  const raw = location.hash.slice(1);
+  const i = raw.indexOf("?");
+  const path = (i === -1 ? raw : raw.slice(0, i)) || "/";
+  const query = new URLSearchParams(i === -1 ? "" : raw.slice(i + 1));
+  return { path, query };
 }
