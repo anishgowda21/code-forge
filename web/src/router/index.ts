@@ -4,6 +4,7 @@ import { renderLogin } from "../pages/login";
 import { renderHome } from "../pages/home";
 import { getUser } from "../state";
 import { navigate } from "./navigate";
+import { renderUserRepo } from "../pages/userRepo";
 
 type Route = {
   path: string;
@@ -25,6 +26,10 @@ const routes: Route[] = [
     path: "/signup",
     render: () => renderSignup(),
     guestOnly: true,
+  },
+  {
+    path: "/:username/:repo",
+    render: (params) => renderUserRepo(params),
   },
 ];
 

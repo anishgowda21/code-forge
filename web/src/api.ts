@@ -1,4 +1,4 @@
-import type { User } from "./types";
+import type { Repo, User, UserRepo } from "./types";
 
 export class ApiError extends Error {
   status: number;
@@ -62,4 +62,21 @@ export async function logout(): Promise<void> {
   return request<void>("/api/logout", {
     method: "POST",
   });
+}
+
+export async function createRepo(
+  username: string,
+  name: string,
+): Promise<Repo> {
+  return request<Repo>(`/api/users/${username}/repos`, {
+    method: "POST",
+    ...jsonBody({ name }),
+  });
+}
+
+export async function getRepo(
+  username: string,
+  repo: string,
+): Promise<UserRepo> {
+  return request<UserRepo>(`/api/users/${username}/repos/${repo}`);
 }

@@ -12,7 +12,7 @@ export function renderSignup(): HTMLElement {
     navigate("#/");
   });
 
-  return createElement("div", {
+  return createElement("section", {
     className:
       "mx-auto mt-16 w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm",
     children: [

@@ -23,7 +23,6 @@ export function renderApp(): void {
 async function handleLogout(): Promise<void> {
   try {
     await logout();
-
     setUser(null);
     renderApp();
   } catch (err) {

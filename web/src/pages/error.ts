@@ -10,7 +10,7 @@ export function renderError(error?: unknown): HTMLElement {
 
   const container = createElement("div", {
     className:
-      "min-h-screen flex flex-col items-center justify-center bg-red-50 px-6 text-center text-red-950",
+      "min-h-[90vh] flex flex-col items-center justify-center bg-red-50 px-6 text-center text-red-950",
   });
 
   const code = createElement("p", {
