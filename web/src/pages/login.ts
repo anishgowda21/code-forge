@@ -1,6 +1,6 @@
 import { login } from "../api";
 import { AuthForm } from "../components/form";
-import { navigate } from "../router/navigate";
+import { navigateBack } from "../router/navigate";
 import { setUser } from "../state";
 import { createElement } from "../utils/dom";
 
@@ -8,7 +8,7 @@ export function renderLogin(): HTMLElement {
   const form = AuthForm("Log in", async ({ username, password }) => {
     const user = await login(username, password);
     setUser(user);
-    navigate("#/");
+    navigateBack();
   });
 
   return createElement("section", {

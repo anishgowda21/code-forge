@@ -3,7 +3,7 @@ import { renderSignup } from "../pages/signup";
 import { renderLogin } from "../pages/login";
 import { renderHome } from "../pages/home";
 import { getUser } from "../state";
-import { navigate } from "./navigate";
+import { navigate, rememberPage } from "./navigate";
 import { renderUserRepo } from "../pages/userRepo";
 
 type Route = {
@@ -77,6 +77,8 @@ export function resolveRoute(): HTMLElement | null {
       navigate("#/");
       return null;
     }
+
+    if (!route.guestOnly) rememberPage(location.hash);
 
     return route.render(params);
   }
