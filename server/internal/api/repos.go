@@ -455,7 +455,7 @@ func (s *server) gitHTTPHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	_, err := database.GetUserRepo(r.Context(), s.db, repoName, username)
+	repo, err := database.GetUserRepo(r.Context(), s.db, repoName, username)
 
 	switch {
 	case errors.Is(err, database.ErrNotFound):
@@ -494,5 +494,14 @@ func (s *server) gitHTTPHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.ServeHTTP(w, r)
+	if isPush && r.Method == http.MethodPost {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 10*time.Second)
+		defer cancel()
+
+		repoPath := filepath.Join(s.repoPath, repo.Owner, repo.Name+".git")
+		if err := git.EnsureValidHead(ctx, repoPath); err != nil {
+			log.Printf("set default ref: %v", err)
+		}
+	}
 
 }
