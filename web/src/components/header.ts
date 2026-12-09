@@ -1,5 +1,6 @@
 import type { User } from "../types";
 import { createElement } from "../utils/dom";
+import { openCreateRepoDialog } from "./createRepoDailog";
 
 export function AppHeader(
   user: User | null,
@@ -31,7 +32,18 @@ export function AppHeader(
 
     logoutButton.addEventListener("click", onLogout);
 
-    barLeftDiv.append(username, logoutButton);
+    const newRepoButton = createElement("button", {
+      className: "rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700",
+      text: "+",
+      attrs: { "aria-label": "New repository" },
+      props: { title: "New repository", type: "button" },
+    });
+
+    newRepoButton.addEventListener("click", () =>
+      openCreateRepoDialog(user.username),
+    );
+
+    barLeftDiv.append(newRepoButton, username, logoutButton);
   } else {
     const loginLink = createElement("a", {
       className: "text-blue-600 hover:underline",
