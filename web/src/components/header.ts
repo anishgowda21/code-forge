@@ -1,7 +1,7 @@
 import type { User } from "../types";
 import { createElement } from "../utils/dom";
 
-export function renderHeader(
+export function AppHeader(
   user: User | null,
   onLogout: () => void,
 ): HTMLElement {

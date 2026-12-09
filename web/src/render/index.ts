@@ -1,5 +1,5 @@
 import { logout } from "../api";
-import { renderHeader } from "../components/header";
+import { AppHeader } from "../components/header";
 import { resolveRoute } from "../router";
 import { getUser, setUser } from "../state";
 
@@ -10,7 +10,7 @@ export function renderApp(): void {
     throw new Error("App root not found");
   }
 
-  const header = renderHeader(getUser(), handleLogout);
+  const header = AppHeader(getUser(), handleLogout);
 
   const main = document.createElement("main");
   main.appendChild(resolveRoute());

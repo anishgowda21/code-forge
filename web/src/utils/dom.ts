@@ -41,3 +41,13 @@ export function createElement<K extends keyof HTMLElementTagNameMap>(
 
   return el;
 }
+
+export function field(
+  label: string,
+  input: HTMLInputElement,
+): HTMLLabelElement {
+  return createElement("label", {
+    children: [label, input],
+    className: "flex flex-col gap-1 text-sm font-medium text-slate-700",
+  });
+}
