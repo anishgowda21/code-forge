@@ -2,6 +2,7 @@ import { logout } from "../api";
 import { AppHeader } from "../components/header";
 import { resolveRoute } from "../router";
 import { getUser, setUser } from "../state";
+import { createElement } from "../utils/dom";
 
 const root = document.querySelector<HTMLDivElement>("#app");
 
@@ -10,13 +11,13 @@ export function renderApp(): void {
     throw new Error("App root not found");
   }
 
+  const page = resolveRoute();
+  if (page === null) return; // a redirect was triggered; hashchange will call renderApp again
+
   const header = AppHeader(getUser(), handleLogout);
+  const main = createElement("main", { children: [page] });
 
-  const main = document.createElement("main");
-  main.appendChild(resolveRoute());
-
-  root.replaceChildren();
-  root.append(header, main);
+  root.replaceChildren(header, main);
 }
 
 async function handleLogout(): Promise<void> {

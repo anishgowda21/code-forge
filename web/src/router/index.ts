@@ -2,14 +2,13 @@ import { renderNotFound } from "../pages/notfound";
 import { renderSignup } from "../pages/signup";
 import { renderLogin } from "../pages/login";
 import { renderHome } from "../pages/home";
-
-export function navigate(path: string): void {
-  window.location.hash = path;
-}
+import { getUser } from "../state";
+import { navigate } from "./navigate";
 
 type Route = {
   path: string;
   render: (params: Record<string, string>) => HTMLElement;
+  guestOnly?: boolean;
 };
 
 const routes: Route[] = [
@@ -20,10 +19,12 @@ const routes: Route[] = [
   {
     path: "/login",
     render: () => renderLogin(),
+    guestOnly: true,
   },
   {
     path: "/signup",
     render: () => renderSignup(),
+    guestOnly: true,
   },
 ];
 
@@ -58,15 +59,21 @@ function matchRoute(
   return params;
 }
 
-export function resolveRoute(): HTMLElement {
+export function resolveRoute(): HTMLElement | null {
   const path = location.hash.slice(1) || "/";
 
   for (const route of routes) {
     const params = matchRoute(path, route.path);
+    if (params === null) continue;
 
-    if (params !== null) {
-      return route.render(params);
+    const loggedIn = getUser() !== null;
+
+    if (route.guestOnly && loggedIn) {
+      navigate("#/");
+      return null;
     }
+
+    return route.render(params);
   }
 
   return renderNotFound();

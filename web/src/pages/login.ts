@@ -1,16 +1,32 @@
+import { login } from "../api";
+import { AuthForm } from "../components/form";
+import { navigate } from "../router/navigate";
+import { setUser } from "../state";
 import { createElement } from "../utils/dom";
 
 export function renderLogin(): HTMLElement {
-  const page = createElement("div", {
-    className: "p-6",
+  const form = AuthForm("Log in", async ({ username, password }) => {
+    const user = await login(username, password);
+    setUser(user);
+    navigate("#/");
   });
 
-  const title = createElement("h1", {
-    className: "text-2xl font-bold",
-    text: "Login",
+  return createElement("div", {
+    className:
+      "mx-auto mt-16 w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm",
+    children: [
+      form,
+      createElement("p", {
+        className: "mt-4 text-center text-sm text-slate-600",
+        children: [
+          "Don't have an account? ",
+          createElement("a", {
+            className: "text-blue-600 hover:underline",
+            text: "Sign up",
+            props: { href: "#/signup" },
+          }),
+        ],
+      }),
+    ],
   });
-
-  page.append(title);
-
-  return page;
 }

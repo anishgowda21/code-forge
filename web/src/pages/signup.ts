@@ -1,17 +1,15 @@
-import { signup } from "../api";
+import { login, signup } from "../api";
 import { AuthForm } from "../components/form";
-import { navigate } from "../router";
-import { getUser } from "../state";
+import { navigate } from "../router/navigate";
+import { setUser } from "../state";
 import { createElement } from "../utils/dom";
 
 export function renderSignup(): HTMLElement {
-  if (getUser() !== null) {
+  const form = AuthForm("Sign up", async ({ username, password }) => {
+    await signup(username, password);
+    const user = await login(username, password);
+    setUser(user);
     navigate("#/");
-  }
-
-  const form = AuthForm("Sign up", async (creds) => {
-    await signup(creds.username, creds.password);
-    navigate("#/login");
   });
 
   return createElement("div", {
