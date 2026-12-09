@@ -5,6 +5,7 @@ import { renderHome } from "../pages/home";
 import { getUser } from "../state";
 import { navigate, rememberPage } from "./navigate";
 import { renderUserRepo } from "../pages/userRepo";
+import { renderBlob } from "../pages/blob";
 
 type Route = {
   path: string;

@@ -1,4 +1,4 @@
-import type { RefTree, Repo, User, UserRepo } from "./types";
+import type { RefTree, Repo, User, UserRepo, Blob } from "./types";
 
 export class ApiError extends Error {
   status: number;
