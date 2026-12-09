@@ -1,4 +1,4 @@
-import type { Repo, User, UserRepo } from "./types";
+import type { RefTree, Repo, User, UserRepo } from "./types";
 
 export class ApiError extends Error {
   status: number;
@@ -79,4 +79,34 @@ export async function getRepo(
   repo: string,
 ): Promise<UserRepo> {
   return request<UserRepo>(`/api/users/${username}/repos/${repo}`);
+}
+
+export async function getTree(
+  username: string,
+  repo: string,
+  ref: string,
+  path: string,
+): Promise<RefTree> {
+  return request<RefTree>(
+    `/api/users/${username}/repos/${repo}/tree${treeQuery(ref, path)}`,
+  );
+}
+
+export async function getBlob(
+  username: string,
+  repo: string,
+  ref: string,
+  path: string,
+): Promise<Blob> {
+  return request<Blob>(
+    `/api/users/${username}/repos/${repo}/blob${treeQuery(ref, path)}`,
+  );
+}
+
+function treeQuery(ref: string, path: string): string {
+  const query = new URLSearchParams();
+  if (ref) query.set("ref", ref);
+  if (path) query.set("path", path);
+  const qs = query.toString();
+  return qs ? `?${qs}` : "";
 }
