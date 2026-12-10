@@ -86,6 +86,17 @@ export function getRepo(username: string, repo: string): Promise<UserRepo> {
   );
 }
 
+export function getUserRepos(
+  username: string,
+  limit: number,
+  offset = 0,
+): Promise<Repo[]> {
+  const qs = buildQuery({ limit, offset: offset || undefined });
+  return cached(`repos:${username}${qs}`, TTL, () =>
+    request<Repo[]>(`/api/users/${username}/repos${qs}`),
+  );
+}
+
 export function getTree(
   username: string,
   repo: string,

@@ -8,9 +8,10 @@ export function RepoHeader(repo: UserRepo): HTMLElement {
       createElement("h1", {
         className: "text-2xl text-slate-900",
         children: [
-          createElement("span", {
-            className: "text-slate-500",
+          createElement("a", {
+            className: "text-slate-500 hover:text-blue-600 hover:underline",
             text: repo.owner,
+            props: { href: `#/${encodeURIComponent(repo.owner)}` },
           }),
           " / ",
           createElement("span", {

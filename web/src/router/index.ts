@@ -7,6 +7,7 @@ import { navigate, rememberPage } from "./navigate";
 import { renderUserRepo } from "../pages/userRepo";
 import { renderBlob } from "../pages/blob";
 import { renderCommits } from "../pages/commits";
+import { renderProfile } from "../pages/profile";
 
 type Route = {
   path: string;
@@ -43,6 +44,10 @@ const routes: Route[] = [
   {
     path: "/:username/:repo/commits",
     render: (params, query) => renderCommits(params, query),
+  },
+  {
+    path: "/:username",
+    render: (params) => renderProfile(params),
   },
 ];
 
