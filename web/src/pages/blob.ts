@@ -1,10 +1,11 @@
-import { ApiError, getBlob, getRepo } from "../api";
+import { ApiError, getBlob, getCommits, getRepo } from "../api";
 import { BlobView } from "../components/blobView";
 import { Breadcrumbs } from "../components/breadCrumbs";
+import { RepoContent } from "../components/repoContent";
 import { RepoHeader } from "../components/repoHeader";
 import type { UserRepo, Blob } from "../types";
 import { createElement } from "../utils/dom";
-import { renderInlineError } from "./error";
+import { renderError, renderInlineError } from "./error";
 import { renderNotFound } from "./notfound";
 
 export function renderBlob(
@@ -36,30 +37,54 @@ async function loadBlob(
   path: string,
 ) {
   let repo: UserRepo;
-  let blob: Blob;
 
   try {
     repo = await getRepo(username, name);
-    const effectiveRef = ref || repo.default_branch;
-    blob = await getBlob(username, name, ref, path);
-    ref = effectiveRef;
   } catch (err) {
     page.replaceChildren(
       err instanceof ApiError && err.status === 404
         ? renderNotFound()
-        : renderInlineError(err),
+        : renderError(err),
     );
     return;
   }
+
+  const effectiveRef = ref || repo.default_branch;
+
+  const body = createElement("div", {
+    children: [
+      createElement("p", {
+        className: "px-4 py-6 text-center text-sm text-slate-500",
+        text: "Loading...",
+      }),
+    ],
+  });
+  fillBlob(body, username, name, effectiveRef, path);
+
+  const loadCommit = async () =>
+    (await getCommits(repo.owner, repo.name, effectiveRef, path, 1))[0];
 
   page.replaceChildren(
     createElement("div", {
       className: "space-y-4",
       children: [
         RepoHeader(repo),
-        Breadcrumbs(repo, ref, path),
-        BlobView(blob),
+        RepoContent(repo, effectiveRef, path, loadCommit, body),
       ],
     }),
   );
+}
+
+async function fillBlob(
+  body: HTMLElement,
+  username: string,
+  name: string,
+  ref: string,
+  path: string,
+) {
+  try {
+    body.replaceChildren(BlobView(await getBlob(username, name, ref, path)));
+  } catch (err) {
+    body.replaceChildren(renderInlineError(err));
+  }
 }

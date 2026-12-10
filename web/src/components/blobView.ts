@@ -37,7 +37,7 @@ export function BlobView(blob: Blob): HTMLElement {
   }
 
   return createElement("div", {
-    className: "overflow-hidden rounded-lg border border-slate-200",
+    className: "div",
     children: [meta, body],
   });
 }
