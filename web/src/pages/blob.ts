@@ -1,9 +1,8 @@
 import { ApiError, getBlob, getCommits, getRepo } from "../api";
 import { BlobView } from "../components/blobView";
-import { Breadcrumbs } from "../components/breadCrumbs";
 import { RepoContent } from "../components/repoContent";
 import { RepoHeader } from "../components/repoHeader";
-import type { UserRepo, Blob } from "../types";
+import type { UserRepo } from "../types";
 import { createElement } from "../utils/dom";
 import { renderError, renderInlineError } from "./error";
 import { renderNotFound } from "./notfound";

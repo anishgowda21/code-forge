@@ -1,3 +1,4 @@
+import { repoLink } from "../router/links";
 import type { Commit, UserRepo } from "../types";
 import { createElement } from "../utils/dom";
 import { BranchSelect } from "./branchSelect";
@@ -11,6 +12,11 @@ export function RepoContent(
   loadCommit: () => Promise<Commit | undefined>,
   body: HTMLElement,
 ): HTMLElement {
+  const historyHref = repoLink(repo.owner, repo.name, {
+    kind: "commits",
+    ref,
+    path,
+  });
   return createElement("div", {
     className: "space-y-3",
     children: [
@@ -20,7 +26,7 @@ export function RepoContent(
       }),
       createElement("div", {
         className: "overflow-hidden rounded-lg border border-slate-200",
-        children: [LatestCommit(loadCommit), body],
+        children: [LatestCommit(loadCommit, historyHref), body],
       }),
     ],
   });

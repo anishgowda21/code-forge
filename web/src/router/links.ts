@@ -1,7 +1,11 @@
 export function repoLink(
   owner: string,
   repo: string,
-  opts: { kind?: "tree" | "blob"; ref?: string; path?: string } = {},
+  opts: {
+    kind?: "tree" | "blob" | "commits";
+    ref?: string;
+    path?: string;
+  } = {},
 ): string {
   const base = `#/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
 
@@ -11,6 +15,11 @@ export function repoLink(
   if (opts.path) query.set("path", opts.path);
 
   const qs = query.toString();
-  const route = opts.kind === "blob" ? `${base}/blob` : base;
+  const route =
+    opts.kind === "blob"
+      ? `${base}/blob`
+      : opts.kind === "commits"
+        ? `${base}/commits`
+        : base;
   return qs ? `${route}?${qs}` : route;
 }

@@ -4,19 +4,21 @@ import { timeAgo } from "../utils";
 
 export function LatestCommit(
   loadCommit: () => Promise<Commit | undefined>,
+  historyHref: string,
 ): HTMLElement {
   const bar = createElement("div", {
     className:
       "hidden items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-4 py-2 text-sm",
   });
 
-  load(bar, loadCommit);
+  load(bar, loadCommit, historyHref);
   return bar;
 }
 
 async function load(
   bar: HTMLElement,
   loadCommit: () => Promise<Commit | undefined>,
+  historyHref: string,
 ) {
   try {
     const commit = await loadCommit();
@@ -49,6 +51,11 @@ async function load(
           createElement("span", {
             text: timeAgo(commit.authored_at),
             props: { title: new Date(commit.authored_at).toLocaleString() },
+          }),
+          createElement("a", {
+            className: "text-blue-600 hover:underline",
+            text: "History",
+            props: { href: historyHref },
           }),
         ],
       }),
