@@ -5,12 +5,12 @@ export function CodeBlock(title: string, lines: string[]): HTMLElement {
     className: "space-y-2",
     children: [
       createElement("h2", {
-        className: "text-sm font-semibold text-blue-600",
+        className: "text-sm font-semibold text-slate-700",
         text: title,
       }),
       createElement("pre", {
         className:
-          "overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-sm text-slate-100",
+          "overflow-x-auto rounded-lg bg-slate-100 p-4 font-mono text-sm text-slate-800",
         text: lines.join("\n"),
       }),
     ],
