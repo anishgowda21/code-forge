@@ -47,7 +47,7 @@ export interface Blob {
   content?: string;
 }
 
-export interface CommitHistory {
+export interface Commit {
   sha: string;
   parents: string[];
   author: string;

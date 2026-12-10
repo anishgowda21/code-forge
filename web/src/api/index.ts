@@ -1,4 +1,4 @@
-import type { RefTree, Repo, User, UserRepo, Blob } from "../types";
+import type { RefTree, Repo, User, UserRepo, Blob, Commit } from "../types";
 import { cached, clearCache } from "./cache";
 
 export class ApiError extends Error {
@@ -92,10 +92,9 @@ export function getTree(
   ref: string,
   path: string,
 ): Promise<RefTree> {
-  return cached(`tree:${username}/${repo}?${treeQuery(ref, path)}`, TTL, () =>
-    request<RefTree>(
-      `/api/users/${username}/repos/${repo}/tree${treeQuery(ref, path)}`,
-    ),
+  const qs = buildQuery({ ref, path });
+  return cached(`tree:${username}/${repo}${qs}`, TTL, () =>
+    request<RefTree>(`/api/users/${username}/repos/${repo}/tree${qs}`),
   );
 }
 
@@ -105,17 +104,33 @@ export function getBlob(
   ref: string,
   path: string,
 ): Promise<Blob> {
-  return cached(`blob:${username}/${repo}?${treeQuery(ref, path)}`, TTL, () =>
-    request<Blob>(
-      `/api/users/${username}/repos/${repo}/blob${treeQuery(ref, path)}`,
-    ),
+  const qs = buildQuery({ ref, path });
+  return cached(`blob:${username}/${repo}${qs}`, TTL, () =>
+    request<Blob>(`/api/users/${username}/repos/${repo}/blob${qs}`),
   );
 }
 
-function treeQuery(ref: string, path: string): string {
+export function getCommits(
+  username: string,
+  repo: string,
+  ref: string,
+  path: string,
+  limit: number,
+  offset = 0,
+): Promise<Commit[]> {
+  const qs = buildQuery({ ref, path, limit, offset: offset || undefined });
+  return cached(`commits:${username}/${repo}${qs}`, TTL, () =>
+    request<Commit[]>(`/api/users/${username}/repos/${repo}/commits${qs}`),
+  );
+}
+
+function buildQuery(
+  params: Record<string, string | number | undefined>,
+): string {
   const query = new URLSearchParams();
-  if (ref) query.set("ref", ref);
-  if (path) query.set("path", path);
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") query.set(key, String(value));
+  }
   const qs = query.toString();
   return qs ? `?${qs}` : "";
 }
