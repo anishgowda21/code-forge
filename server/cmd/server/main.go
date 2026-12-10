@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"time"
 
 	"github.com/anishgowda21/code-forge/server/internal/api"
 	"github.com/anishgowda21/code-forge/server/internal/database"
@@ -79,6 +80,16 @@ func main() {
 	mux := api.NewServer(db, gitPath, repoPath)
 
 	addr := fmt.Sprintf("127.0.0.1:%s", port)
+
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
 	log.Printf("listening on %s", addr)
-	log.Fatal(http.ListenAndServe(addr, mux))
+	log.Fatal(srv.ListenAndServe())
 }

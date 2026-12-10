@@ -2,9 +2,11 @@ package api
 
 import (
 	"database/sql"
-	"log"
 	"net/http"
 	"net/url"
+	"strings"
+
+	"github.com/anishgowda21/code-forge/server/internal/web"
 )
 
 type server struct {
@@ -17,11 +19,6 @@ type server struct {
 func healthCheck(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte("ok"))
-}
-
-func catchAll(w http.ResponseWriter, r *http.Request) {
-	log.Printf("unhandled: %s %s", r.Method, r.URL.Path)
-	http.NotFound(w, r)
 }
 
 func NewServer(db *sql.DB, gitPath, repoPath string) http.Handler {
@@ -47,8 +44,19 @@ func NewServer(db *sql.DB, gitPath, repoPath string) http.Handler {
 	// git (clone/push)
 	mux.HandleFunc("/{username}/{repo}/{rest...}", s.gitHTTPHandler)
 
-	mux.HandleFunc("/", catchAll)
-	return withCORS(mux)
+	staticHandler := web.Handler()
+	mux.Handle("/", staticHandler)
+	return withCORS(staticFirst(mux, staticHandler))
+}
+
+func staticFirst(mux, static http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/assets/") {
+			static.ServeHTTP(w, r)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
 }
 
 func withCORS(next http.Handler) http.Handler {
