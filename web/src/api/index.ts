@@ -1,4 +1,5 @@
-import type { RefTree, Repo, User, UserRepo, Blob } from "./types";
+import type { RefTree, Repo, User, UserRepo, Blob } from "../types";
+import { cached, clearCache } from "./cache";
 
 export class ApiError extends Error {
   status: number;
@@ -27,6 +28,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   return res.json() as Promise<T>;
 }
+
+const TTL = 30_000;
 
 function jsonBody(data: unknown): RequestInit {
   return {
@@ -68,38 +71,44 @@ export async function createRepo(
   username: string,
   name: string,
 ): Promise<Repo> {
-  return request<Repo>(`/api/users/${username}/repos`, {
+  const repo = request<Repo>(`/api/users/${username}/repos`, {
     method: "POST",
     ...jsonBody({ name }),
   });
+
+  clearCache();
+  return repo;
 }
 
-export async function getRepo(
-  username: string,
-  repo: string,
-): Promise<UserRepo> {
-  return request<UserRepo>(`/api/users/${username}/repos/${repo}`);
+export function getRepo(username: string, repo: string): Promise<UserRepo> {
+  return cached(`repo:${username}/${repo}`, TTL, () =>
+    request<UserRepo>(`/api/users/${username}/repos/${repo}`),
+  );
 }
 
-export async function getTree(
+export function getTree(
   username: string,
   repo: string,
   ref: string,
   path: string,
 ): Promise<RefTree> {
-  return request<RefTree>(
-    `/api/users/${username}/repos/${repo}/tree${treeQuery(ref, path)}`,
+  return cached(`tree:${username}/${repo}?${treeQuery(ref, path)}`, TTL, () =>
+    request<RefTree>(
+      `/api/users/${username}/repos/${repo}/tree${treeQuery(ref, path)}`,
+    ),
   );
 }
 
-export async function getBlob(
+export function getBlob(
   username: string,
   repo: string,
   ref: string,
   path: string,
 ): Promise<Blob> {
-  return request<Blob>(
-    `/api/users/${username}/repos/${repo}/blob${treeQuery(ref, path)}`,
+  return cached(`blob:${username}/${repo}?${treeQuery(ref, path)}`, TTL, () =>
+    request<Blob>(
+      `/api/users/${username}/repos/${repo}/blob${treeQuery(ref, path)}`,
+    ),
   );
 }
 

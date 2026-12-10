@@ -1,4 +1,5 @@
 import { logout } from "../api";
+import { clearCache } from "../api/cache";
 import { AppHeader } from "../components/header";
 import { resolveRoute } from "../router";
 import { getUser, setUser } from "../state";
@@ -24,6 +25,7 @@ async function handleLogout(): Promise<void> {
   try {
     await logout();
     setUser(null);
+    clearCache();
     renderApp();
   } catch (err) {
     console.error("Logout failed:", err);
