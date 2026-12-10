@@ -1,7 +1,8 @@
-import type { UserRepo } from "../types";
+import type { Commit, UserRepo } from "../types";
 import { createElement } from "../utils/dom";
 import { BranchSelect } from "./branchSelect";
 import { Breadcrumbs } from "./breadCrumbs";
+import { LatestCommit } from "./latestCommit";
 
 export function FileBrowser(
   repo: UserRepo,
@@ -13,6 +14,7 @@ export function FileBrowser(
     ref: string,
     path: string,
   ) => void,
+  loadCommit: () => Promise<Commit | undefined>,
 ): HTMLElement {
   const list = createElement("div", {
     children: [
@@ -34,7 +36,7 @@ export function FileBrowser(
       }),
       createElement("div", {
         className: "overflow-hidden rounded-lg border border-slate-200",
-        children: [list],
+        children: [LatestCommit(loadCommit), list],
       }),
     ],
   });

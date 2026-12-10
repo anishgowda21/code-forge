@@ -1,4 +1,4 @@
-import { ApiError, getRepo, getTree } from "../api";
+import { ApiError, getCommits, getRepo, getTree } from "../api";
 import { EmptyRepo } from "../components/emptyRepo";
 import { FileBrowser } from "../components/fileBrowser";
 import { TreeRow } from "../components/fileTree";
@@ -56,11 +56,16 @@ async function load(
 }
 
 function RepoView(repo: UserRepo, ref: string, path: string): HTMLElement {
+  const loadLatest = async () =>
+    (await getCommits(repo.owner, repo.name, ref, path, 1))[0];
+
   return createElement("div", {
     className: "space-y-6",
     children: [
       RepoHeader(repo),
-      repo.empty ? EmptyRepo(repo) : FileBrowser(repo, ref, path, loadTree),
+      repo.empty
+        ? EmptyRepo(repo)
+        : FileBrowser(repo, ref, path, loadTree, loadLatest),
     ],
   });
 }
