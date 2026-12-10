@@ -2,6 +2,7 @@ import { repoLink } from "../router/links";
 import type { RefTreeEntry, UserRepo } from "../types";
 import { formatSize } from "../utils";
 import { createElement } from "../utils/dom";
+import { FileIcon, FolderIcon } from "./icons";
 
 export function TreeRow(
   repo: UserRepo,
@@ -39,7 +40,11 @@ export function TreeRow(
           createElement("span", {
             className:
               entry.type === "dir" ? "text-blue-500" : "text-slate-400",
-            text: entry.type === "dir" ? "▸" : "·",
+            children: [
+              entry.type === "dir"
+                ? FolderIcon("h-4 w-4 text-blue-500")
+                : FileIcon("h-4 w-4 text-slate-400"),
+            ],
           }),
           name,
         ],

@@ -1,5 +1,6 @@
 import { getUserRepos } from "../api";
 import { openCreateRepoDialog } from "../components/createRepoDailog";
+import { PlusIcon } from "../components/icons";
 import { RepoList } from "../components/repoList";
 import { getUser } from "../state";
 import { createElement } from "../utils/dom";
@@ -40,9 +41,9 @@ export function renderHome(): HTMLElement {
 
   const newRepo = createElement("button", {
     className:
-      "rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700",
-    text: "New repository",
+      "inline-flex items-center gap-2 rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700",
     props: { type: "button" },
+    children: [PlusIcon(), "New repository"],
   });
   newRepo.addEventListener("click", () => openCreateRepoDialog(user.username));
 
