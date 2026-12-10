@@ -7,7 +7,7 @@ export function Breadcrumbs(
   ref: string,
   path: string,
 ): HTMLElement {
-  const segments = path ? path.split("/") : [];
+  const segments = path.split("/").filter(Boolean);
 
   const crumb = (label: string, crumbPath: string, current: boolean) =>
     current
@@ -29,8 +29,12 @@ export function Breadcrumbs(
 
   segments.forEach((segment, i) => {
     const crumbPath = segments.slice(0, i + 1).join("/");
+
     children.push(
-      createElement("span", { className: "text-slate-400", text: "/" }),
+      createElement("span", {
+        className: "text-slate-400",
+        text: "/",
+      }),
       crumb(segment, crumbPath, i === segments.length - 1),
     );
   });

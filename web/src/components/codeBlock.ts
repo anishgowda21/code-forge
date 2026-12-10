@@ -1,6 +1,6 @@
 import { createElement } from "../utils/dom";
 
-export function Instruction(title: string, lines: string[]): HTMLElement {
+export function CodeBlock(title: string, lines: string[]): HTMLElement {
   return createElement("div", {
     className: "space-y-2",
     children: [

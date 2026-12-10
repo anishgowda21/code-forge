@@ -1,7 +1,7 @@
 import { getUser } from "../state";
 import type { UserRepo } from "../types";
 import { createElement } from "../utils/dom";
-import { Instruction } from "./codeBlock";
+import { CodeBlock } from "./codeBlock";
 
 export function EmptyRepo(repo: UserRepo): HTMLElement {
   const isOwner = getUser()?.username === repo.owner;
@@ -29,7 +29,7 @@ export function EmptyRepo(repo: UserRepo): HTMLElement {
         className: "text-slate-700",
         text: "This repository is empty. Push some code to get started.",
       }),
-      Instruction("Create a new repository on your machine", [
+      CodeBlock("Create a new repository on your machine", [
         "git init",
         "git add .",
         'git commit -m "first commit"',
@@ -37,7 +37,7 @@ export function EmptyRepo(repo: UserRepo): HTMLElement {
         `git remote add origin ${url}`,
         `git push -u origin ${branch}`,
       ]),
-      Instruction("Or push an existing repository", [
+      CodeBlock("Or push an existing repository", [
         `git remote add origin ${url}`,
         `git push -u origin ${branch}`,
       ]),
